@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#F5F3E9">
+  <meta name="description" content="Folio — Your premium digital planner and journal. Beautiful calendar views, drag-and-drop studio, and customizable stickers.">
+  <title>Folio — Premium Planner & Journal</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Dancing+Script:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Supabase JS v2 (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ══════════════════════════════════════
+       AUTH SCREEN (shown when not logged in)
+  ══════════════════════════════════════ -->
+  <div id="screen-auth" class="auth-screen" role="dialog" aria-label="Sign in to Folio">
+    <!-- Decorative background -->
+    <div class="auth-bg-deco">
+      <div class="auth-deco-circle auth-deco-1"></div>
+      <div class="auth-deco-circle auth-deco-2"></div>
+    </div>
+
+    <div class="auth-content">
+      <!-- Logo -->
+      <div class="auth-logo">
+        <svg viewBox="0 0 60 60" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="4" width="38" height="48" rx="5" fill="#C9B8D7" opacity=".45"/>
+          <rect x="10" y="7" width="38" height="48" rx="5" fill="#C8D5B9" opacity=".55"/>
+          <rect x="14" y="10" width="38" height="48" rx="5" fill="#F5F3E9" stroke="#C97A8F" stroke-width="1.2"/>
+          <line x1="22" y1="22" x2="42" y2="22" stroke="#C97A8F" stroke-width="1" stroke-linecap="round" opacity=".45"/>
+          <line x1="22" y1="29" x2="42" y2="29" stroke="#C97A8F" stroke-width="1" stroke-linecap="round" opacity=".45"/>
+          <line x1="22" y1="36" x2="34" y2="36" stroke="#C97A8F" stroke-width="1" stroke-linecap="round" opacity=".45"/>
+          <path d="M38 44 L48 34 L51 37 L41 47 Z" fill="#9B87B8" opacity=".9"/>
+          <path d="M48 30 L53 35 L51 37 L46 32 Z" fill="#C97A8F" opacity=".9"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">Folio</h1>
+      <p class="auth-subtitle">Your premium planner &amp; journal</p>
+
+      <!-- Tab switcher -->
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" id="auth-tab-signin" data-form="form-signin" role="tab" aria-selected="true">Sign In</button>
+        <button class="auth-tab" id="auth-tab-signup" data-form="form-signup" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <!-- Sign In form -->
+      <form class="auth-form" id="form-signin" novalidate>
+        <div class="auth-field">
+          <label class="auth-label" for="signin-email">Email</label>
+          <input type="email" id="signin-email" class="auth-input" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="signin-password">
+            Password
+            <button type="button" class="auth-forgot" id="btn-forgot">Forgot?</button>
+          </label>
+          <div class="auth-input-wrap">
+            <input type="password" id="signin-password" class="auth-input" placeholder="Your password" autocomplete="current-password" required>
+            <button type="button" class="auth-eye" data-target="signin-password" aria-label="Show password">👁</button>
+          </div>
+        </div>
+        <div class="auth-error hidden" id="signin-error"></div>
+        <button type="submit" class="btn-auth-primary" id="btn-signin">Sign In</button>
+      </form>
+
+      <!-- Sign Up form (hidden by default) -->
+      <form class="auth-form hidden" id="form-signup" novalidate>
+        <div class="auth-field">
+          <label class="auth-label" for="signup-name">Display Name</label>
+          <input type="text" id="signup-name" class="auth-input" placeholder="Your name" autocomplete="name" required>
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="signup-email">Email</label>
+          <input type="email" id="signup-email" class="auth-input" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="signup-password">Password</label>
+          <div class="auth-input-wrap">
+            <input type="password" id="signup-password" class="auth-input" placeholder="At least 8 characters" autocomplete="new-password" required minlength="8">
+            <button type="button" class="auth-eye" data-target="signup-password" aria-label="Show password">👁</button>
+          </div>
+        </div>
+        <div class="auth-error hidden" id="signup-error"></div>
+        <button type="submit" class="btn-auth-primary" id="btn-signup">Create Account</button>
+      </form>
+
+      <!-- Divider -->
+      <div class="auth-divider"><span>or</span></div>
+
+      <!-- Google OAuth -->
+      <button class="btn-google" id="btn-google">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.16 7.09-10.36 7.09-17.65z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
+        Continue with Google
+      </button>
+
+      <!-- Offline mode -->
+      <button class="btn-auth-offline" id="btn-offline">Continue offline — no account needed</button>
+
+      <!-- Auth status message (e.g. "Check your email") -->
+      <div class="auth-status-msg hidden" id="auth-status-msg"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SPLASH SCREEN
+  ══════════════════════════════════════ -->
+  <div id="splash-screen">
+    <div class="splash-paper-bg"></div>
+    <div class="splash-content">
+      <div class="splash-logo-wrap">
+        <svg class="splash-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="10" width="60" height="76" rx="7" fill="#C9B8D7" opacity="0.5"/>
+          <rect x="17" y="14" width="60" height="76" rx="7" fill="#C8D5B9" opacity="0.6"/>
+          <rect x="22" y="18" width="60" height="76" rx="7" fill="#F5F3E9" stroke="#C97A8F" stroke-width="1.5"/>
+          <line x1="34" y1="36" x2="70" y2="36" stroke="#C97A8F" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>
+          <line x1="34" y1="46" x2="70" y2="46" stroke="#C97A8F" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>
+          <line x1="34" y1="56" x2="56" y2="56" stroke="#C97A8F" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>
+          <circle cx="34" cy="36" r="2" fill="#C97A8F" opacity="0.5"/>
+          <circle cx="34" cy="46" r="2" fill="#8BAF7C" opacity="0.5"/>
+          <path d="M60 72 L76 56 L80 60 L64 76 Z" fill="#9B87B8" opacity="0.85"/>
+          <path d="M76 52 L82 58 L80 60 L74 54 Z" fill="#C97A8F" opacity="0.9"/>
+          <circle cx="63" cy="73" r="2" fill="#9B87B8" opacity="0.5"/>
+        </svg>
+      </div>
+      <h1 class="splash-title">Folio</h1>
+      <p class="splash-tagline">Your Premium Planner</p>
+      <div class="splash-loader">
+        <div class="loader-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCREENS CONTAINER
+  ══════════════════════════════════════ -->
+  <div id="screens-container">
+
+    <!-- ─────────────────────────────────
+         HOME SCREEN
+    ───────────────────────────────── -->
+    <section id="screen-home" class="screen" aria-label="Home">
+      <header class="home-header">
+        <div class="home-header-left">
+          <p class="home-greeting" id="home-greeting">Good Morning ✨</p>
+          <h1 class="home-date" id="home-date">Loading…</h1>
+        </div>
+      <div class="home-header-right">
+          <div class="sync-chip" id="sync-chip">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+              <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+            </svg>
+            <span id="sync-chip-text">Offline</span>
+          </div>
+          <button class="avatar-btn" id="btn-profile" aria-label="Profile">
+            <div class="avatar" id="user-avatar">F</div>
+          </button>
+        </div>
+      </header>
+
+      <div class="home-content" id="home-scroll">
+        <!-- Quick Stats -->
+        <div class="stats-row">
+          <div class="stat-card stat-rose">
+            <span class="stat-emoji">📅</span>
+            <span class="stat-number" id="stat-today">0</span>
+            <span class="stat-label">Today</span>
+          </div>
+          <div class="stat-card stat-sage">
+            <span class="stat-emoji">📆</span>
+            <span class="stat-number" id="stat-week">0</span>
+            <span class="stat-label">This Week</span>
+          </div>
+          <div class="stat-card stat-lavender">
+            <span class="stat-emoji">📓</span>
+            <span class="stat-number" id="stat-journals">0</span>
+            <span class="stat-label">Journals</span>
+          </div>
+        </div>
+
+        <!-- My Journals -->
+        <div class="section-header">
+          <h2 class="section-title">My Journals</h2>
+          <button class="btn-link" id="btn-new-journal">+ New</button>
+        </div>
+        <div class="journals-scroll-wrap">
+          <div class="journals-row" id="journals-grid">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Templates -->
+        <div class="section-header">
+          <h2 class="section-title">Ready to Use</h2>
+          <button class="btn-link" id="btn-see-templates">See all</button>
+        </div>
+        <div class="templates-scroll" id="templates-scroll">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Today -->
+        <div class="section-header">
+          <h2 class="section-title">Today's Pages</h2>
+          <button class="btn-link" id="btn-view-today">Calendar →</button>
+        </div>
+        <div class="today-list" id="today-list">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div style="height: 100px;"></div>
+      </div>
+    </section>
+
+    <!-- ─────────────────────────────────
+         CALENDAR SCREEN
+    ───────────────────────────────── -->
+    <section id="screen-calendar" class="screen" aria-label="Calendar">
+      <header class="calendar-header">
+        <div class="cal-nav-row">
+          <button class="cal-arrow-btn" id="btn-prev" aria-label="Previous period">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <div class="cal-period">
+            <h2 class="cal-period-title" id="cal-period-title">April 2026</h2>
+            <span class="cal-period-subtitle" id="cal-period-subtitle">Monthly View</span>
+          </div>
+          <div style="display:flex; gap: var(--sp-1); align-items:center;">
+            <button class="cal-arrow-btn" id="btn-clear-all" aria-label="Clear all events" title="Clear all events" style="color:var(--rose)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+              </svg>
+            </button>
+            <button class="cal-arrow-btn" id="btn-next" aria-label="Next period">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18l6-6-6-6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="view-tabs-row" role="tablist" aria-label="Calendar view">
+          <button class="view-tab" role="tab" aria-selected="false" data-view="yearly" id="tab-yearly">Year</button>
+          <button class="view-tab active" role="tab" aria-selected="true" data-view="monthly" id="tab-monthly">Month</button>
+          <button class="view-tab" role="tab" aria-selected="false" data-view="weekly" id="tab-weekly">Week</button>
+          <button class="view-tab" role="tab" aria-selected="false" data-view="daily" id="tab-daily">Day</button>
+          <button class="view-tab" role="tab" aria-selected="false" data-view="agenda" id="tab-agenda">Agenda</button>
+        </div>
+      </header>
+      <div class="calendar-content" id="calendar-content"></div>
+      <button class="fab" id="btn-new-event" aria-label="Create new event">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- ─────────────────────────────────
+         STUDIO SCREEN (disabled — WIP)
+    ───────────────────────────────── -->
+    <section id="screen-studio" class="screen hidden" aria-label="Studio" style="display:none">
+      <header class="studio-header">
+        <h2 class="studio-title">
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M15 3l2 2-9 9-3 1 1-3z"/><path d="M13 5l2 2"/>
+          </svg>
+          Studio
+        </h2>
+        <div class="studio-header-right">
+          <button class="studio-btn" id="btn-studio-clear">Clear</button>
+          <button class="studio-btn studio-btn-primary" id="btn-studio-save">Save Page</button>
+        </div>
+      </header>
+
+      <div class="studio-panel-tabs" id="studio-panel-tabs">
+        <button class="studio-ptab active" data-panel="draw">✏️ Draw</button>
+        <button class="studio-ptab" data-panel="text">Aa Text</button>
+        <button class="studio-ptab" data-panel="stickers">🌸 Stickers</button>
+        <button class="studio-ptab" data-panel="washi">🎀 Washi</button>
+      </div>
+
+      <!-- Draw Panel -->
+      <div class="studio-tool-panel" id="panel-draw">
+        <div class="tool-section">
+          <div class="brush-row">
+            <button class="brush-btn active" data-brush="pen" title="Pen">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3l2 2-9 9-3 1 1-3z"/><path d="M13 5l2 2"/></svg>
+            </button>
+            <button class="brush-btn" data-brush="marker" title="Marker">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="2" width="6" height="11" rx="3"/><path d="M9 13h2l.5 5h-3z"/></svg>
+            </button>
+            <button class="brush-btn" data-brush="pencil" title="Pencil">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 5-9 9H3v-5z"/><path d="M12 3l5 5"/></svg>
+            </button>
+            <button class="brush-btn" data-brush="eraser" title="Eraser">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 13l-7-7L4 12l4 4h9z"/><path d="M8 16h9"/></svg>
+            </button>
+          </div>
+          <div class="swatch-row" id="draw-swatches">
+            <button class="swatch active" data-color="#2C2416" style="background:#2C2416" title="Ink"></button>
+            <button class="swatch" data-color="#C97A8F" style="background:#C97A8F" title="Rose"></button>
+            <button class="swatch" data-color="#8BAF7C" style="background:#8BAF7C" title="Sage"></button>
+            <button class="swatch" data-color="#9B87B8" style="background:#9B87B8" title="Lavender"></button>
+            <button class="swatch" data-color="#D4916B" style="background:#D4916B" title="Peach"></button>
+            <button class="swatch" data-color="#7BA8C4" style="background:#7BA8C4" title="Sky"></button>
+            <button class="swatch swatch-picker" title="Custom color">🎨</button>
+          </div>
+          <input type="color" id="custom-color-picker" class="hidden-picker" value="#C97A8F">
+        </div>
+        <div class="tool-section sliders-section">
+          <label class="slider-label">
+            <span>Size</span>
+            <input type="range" id="brush-size" min="1" max="32" value="4" class="range-slider">
+            <span class="range-val" id="brush-size-val">4px</span>
+          </label>
+          <label class="slider-label">
+            <span>Opacity</span>
+            <input type="range" id="brush-opacity" min="10" max="100" value="100" class="range-slider">
+            <span class="range-val" id="brush-opacity-val">100%</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Text Panel -->
+      <div class="studio-tool-panel hidden" id="panel-text">
+        <div class="tool-section text-tools-row">
+          <select class="tool-select" id="text-font-sel">
+            <option value="DM Sans">DM Sans</option>
+            <option value="Playfair Display">Playfair</option>
+            <option value="Dancing Script">Handwriting</option>
+          </select>
+          <select class="tool-select" id="text-size-sel">
+            <option value="12">12px</option>
+            <option value="16">16px</option>
+            <option value="20" selected>20px</option>
+            <option value="28">28px</option>
+            <option value="36">36px</option>
+            <option value="48">48px</option>
+          </select>
+          <div class="swatch-row" id="text-swatches">
+            <button class="swatch active" data-color="#2C2416" style="background:#2C2416"></button>
+            <button class="swatch" data-color="#C97A8F" style="background:#C97A8F"></button>
+            <button class="swatch" data-color="#8BAF7C" style="background:#8BAF7C"></button>
+            <button class="swatch" data-color="#9B87B8" style="background:#9B87B8"></button>
+            <button class="swatch" data-color="#D4916B" style="background:#D4916B"></button>
+          </div>
+        </div>
+        <p class="tool-hint">👇 Tap on the canvas below to place text</p>
+      </div>
+
+      <!-- Stickers Panel -->
+      <div class="studio-tool-panel hidden" id="panel-stickers">
+        <div class="stickers-grid" id="stickers-library"></div>
+      </div>
+
+      <!-- Washi Tape Panel -->
+      <div class="studio-tool-panel hidden" id="panel-washi">
+        <div class="washi-grid" id="washi-library"></div>
+      </div>
+
+      <!-- Canvas Area -->
+      <div class="studio-canvas-wrap" id="studio-canvas-wrap">
+        <div class="studio-paper" id="studio-paper">
+          <canvas id="drawing-canvas"></canvas>
+          <div id="objects-layer"></div>
+          <canvas id="lasso-canvas" class="lasso-overlay"></canvas>
+        </div>
+      </div>
+
+      <!-- Floating Action Buttons -->
+      <div class="studio-float-bar">
+        <button class="sfloat-btn" id="btn-studio-undo" title="Undo">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9a5 5 0 010 10H7"/><path d="M3 4l-3 4 3 4"/></svg>
+        </button>
+        <button class="sfloat-btn" id="btn-studio-lasso" title="Lasso select">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="10" rx="7" ry="5" transform="rotate(-20 10 10)"/><path d="M16 14l2 4"/></svg>
+        </button>
+        <button class="sfloat-btn" id="btn-layer-up" title="Bring forward">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="12" height="12" rx="2"/><rect x="6" y="2" width="12" height="12" rx="2" fill="white" stroke="currentColor"/></svg>
+        </button>
+        <button class="sfloat-btn" id="btn-layer-down" title="Send backward">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2" fill="white" stroke="currentColor"/><rect x="2" y="2" width="12" height="12" rx="2"/></svg>
+        </button>
+        <button class="sfloat-btn sfloat-danger" id="btn-delete-obj" title="Delete selected">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h14M8 6V4h4v2M6 6v10a1 1 0 001 1h6a1 1 0 001-1V6"/></svg>
+        </button>
+      </div>
+    </section>
+
+  </div><!-- #screens-container -->
+
+  <!-- ══════════════════════════════════════
+       PROFILE SCREEN
+  ══════════════════════════════════════ -->
+  <section id="screen-profile" class="screen profile-screen" aria-label="Profile">
+    <header class="profile-header">
+      <button class="back-btn" id="btn-profile-back" aria-label="Back">←</button>
+      <h2 class="profile-header-title">My Profile</h2>
+    </header>
+
+    <div class="profile-content">
+      <!-- Avatar card -->
+      <div class="profile-card">
+        <div class="profile-avatar-lg" id="profile-avatar-lg">F</div>
+        <div class="profile-info">
+          <div class="profile-name" id="profile-name">Guest User</div>
+          <div class="profile-email" id="profile-email">Not signed in</div>
+          <div class="profile-tier-badge" id="profile-tier">Free Plan</div>
+        </div>
+      </div>
+
+      <!-- Sync status -->
+      <div class="profile-section">
+        <div class="profile-row">
+          <div class="profile-row-icon">☁️</div>
+          <div class="profile-row-info">
+            <div class="profile-row-label">Cloud Sync</div>
+            <div class="profile-row-sub" id="profile-sync-status">Not connected</div>
+          </div>
+          <button class="btn-sync-now" id="btn-sync-now">Sync Now</button>
+        </div>
+      </div>
+
+      <!-- Subscription -->
+      <div class="profile-section">
+        <div class="profile-section-title">Subscription</div>
+        <div class="profile-plan-card">
+          <div>
+            <div class="plan-name">Folio Free</div>
+            <div class="plan-desc">3 journals · Local storage · Core views</div>
+          </div>
+          <button class="btn-upgrade" id="btn-upgrade">Upgrade ✦</button>
+        </div>
+      </div>
+
+      <!-- Account actions -->
+      <div class="profile-section" id="profile-auth-section">
+        <div class="profile-section-title">Account</div>
+        <button class="profile-action-btn" id="btn-signout" style="display:none">
+          <span>Sign Out</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+        <button class="profile-action-btn profile-action-primary" id="btn-goto-signin" style="display:none">
+          <span>Sign In / Create Account</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        </button>
+        <details class="danger-zone">
+          <summary>Danger Zone</summary>
+          <p style="font-size:.78rem;color:var(--ink-faint);margin:8px 0">Deleting your account is permanent and cannot be undone.</p>
+          <button class="btn-danger-profile" id="btn-delete-account">Delete Account</button>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       BOTTOM NAVIGATION
+  ══════════════════════════════════════ -->
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Main navigation">
+    <button class="nav-item active" data-screen="home" id="nav-home" aria-label="Home">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12L12 4l9 8"/>
+        <path d="M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9"/>
+      </svg>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" data-screen="calendar" id="nav-calendar" aria-label="Calendar">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="3"/>
+        <path d="M3 9h18"/>
+        <path d="M8 2v4M16 2v4"/>
+        <circle cx="8.5" cy="14.5" r="1" fill="currentColor" stroke="none"/>
+        <circle cx="12" cy="14.5" r="1" fill="currentColor" stroke="none"/>
+        <circle cx="15.5" cy="14.5" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="nav-label">Calendar</span>
+    </button>
+    <!-- Studio tab removed — work in progress -->
+  </nav>
+
+  <!-- ══════════════════════════════════════
+       MODALS
+  ══════════════════════════════════════ -->
+
+  <!-- Event Modal -->
+  <div class="modal-overlay hidden" id="event-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+    <div class="modal event-modal" id="event-modal">
+      <div class="modal-drag-handle" id="event-modal-drag"></div>
+      <div class="modal-header">
+        <h3 class="modal-title" id="event-modal-title">New Event</h3>
+        <button class="modal-close" id="event-modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="event-form" novalidate>
+          <!-- Color Swatch Strip -->
+          <div class="form-row">
+            <div class="event-color-strip" id="event-color-strip" role="radiogroup" aria-label="Event color">
+              <button type="button" class="color-dot active" data-color="rose" style="--dot:#F4B8C8" aria-label="Rose"></button>
+              <button type="button" class="color-dot" data-color="sage" style="--dot:#C8D5B9" aria-label="Sage"></button>
+              <button type="button" class="color-dot" data-color="lavender" style="--dot:#C9B8D7" aria-label="Lavender"></button>
+              <button type="button" class="color-dot" data-color="peach" style="--dot:#F4C5A0" aria-label="Peach"></button>
+              <button type="button" class="color-dot" data-color="sky" style="--dot:#B8D4E8" aria-label="Sky"></button>
+              <button type="button" class="color-dot" data-color="gold" style="--dot:#F0C878" aria-label="Gold"></button>
+              <button type="button" class="color-dot" data-color="ink" style="--dot:#7A6B52" aria-label="Ink"></button>
+            </div>
+          </div>
+          <div class="form-row">
+            <input type="text" id="event-title" class="input-title" placeholder="What's happening?" required aria-label="Event title" maxlength="80" autocomplete="off">
+          </div>
+          <div class="form-row">
+            <textarea id="event-desc" class="input-desc" placeholder="Add a note… ✍️" rows="2" aria-label="Notes" maxlength="400"></textarea>
+          </div>
+          <div class="form-row form-toggle-row">
+            <span class="field-label">All day</span>
+            <label class="toggle-switch" for="event-allday">
+              <input type="checkbox" id="event-allday">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+          <div class="form-row datetime-grid" id="field-datetime">
+            <div class="dt-block">
+              <label class="field-label" for="event-start-date">Starts</label>
+              <input type="date" id="event-start-date" class="input-date" required>
+              <input type="time" id="event-start-time" class="input-time" value="09:00">
+            </div>
+            <div class="dt-arrow">→</div>
+            <div class="dt-block">
+              <label class="field-label" for="event-end-date">Ends</label>
+              <input type="date" id="event-end-date" class="input-date">
+              <input type="time" id="event-end-time" class="input-time" value="10:00">
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="field-label" for="event-repeat">Repeat</label>
+            <select id="event-repeat" class="input-select">
+              <option value="none">Does not repeat</option>
+              <option value="daily">Every day</option>
+              <option value="weekly">Every week</option>
+              <option value="biweekly">Every 2 weeks</option>
+              <option value="monthly">Every month</option>
+              <option value="yearly">Every year</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="field-label" for="event-reminder">Reminder</label>
+            <select id="event-reminder" class="input-select">
+              <option value="none">No reminder</option>
+              <option value="0">At event time</option>
+              <option value="10">10 minutes before</option>
+              <option value="30">30 minutes before</option>
+              <option value="60">1 hour before</option>
+              <option value="1440">1 day before</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="field-label" for="event-tz">Timezone</label>
+            <select id="event-tz" class="input-select"></select>
+          </div>
+          <input type="hidden" id="event-id">
+        </form>
+      </div>
+      <div class="modal-footer">
+        <div class="footer-left">
+          <button type="button" class="btn-ghost-sm" id="btn-duplicate-event">⎘ Duplicate</button>
+          <button type="button" class="btn-danger-sm hidden" id="btn-delete-event">Delete</button>
+        </div>
+        <div class="footer-right">
+          <button type="button" class="btn-ghost-sm" id="btn-cancel-event">Cancel</button>
+          <button type="submit" form="event-form" class="btn-primary-sm" id="btn-save-event">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paywall Modal -->
+  <div class="modal-overlay hidden" id="paywall-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="paywall-title">
+    <div class="modal paywall-modal" id="paywall-modal">
+      <div class="paywall-decoration">
+        <div class="paywall-stars">✦ &nbsp; ✦ &nbsp; ✦</div>
+        <div class="paywall-icon">📓</div>
+      </div>
+      <h3 class="paywall-title" id="paywall-title">Your journal is full</h3>
+      <p class="paywall-body" id="paywall-body">You've reached the limit for the free plan. Subscribe to Folio Premium for unlimited journals, pages, and exclusive sticker packs.</p>
+      <div class="paywall-features">
+        <div class="paywall-feat">✦ Unlimited journals & pages</div>
+        <div class="paywall-feat">✦ Exclusive premium sticker packs</div>
+        <div class="paywall-feat">✦ Cloud sync & backup</div>
+        <div class="paywall-feat">✦ Custom themes & fonts</div>
+      </div>
+      <button class="btn-paywall-primary" id="btn-subscribe">Subscribe — $4.99 / month</button>
+      <button class="btn-paywall-cancel" id="btn-paywall-cancel">Maybe later</button>
+    </div>
+  </div>
+
+  <!-- New Journal Modal -->
+  <div class="modal-overlay hidden" id="journal-modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal journal-modal" id="journal-modal">
+      <div class="modal-header">
+        <h3 class="modal-title">New Journal</h3>
+        <button class="modal-close" id="journal-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="journal-preview-wrap" id="journal-preview-wrap">
+          <!-- Book preview rendered by JS -->
+        </div>
+        <div class="form-row">
+          <label class="field-label" for="journal-name">Journal Name</label>
+          <input type="text" id="journal-name" class="input-text" placeholder="e.g. Morning Pages…" maxlength="40" autocomplete="off">
+        </div>
+        <div class="form-row">
+          <label class="field-label">Cover Style</label>
+          <div class="cover-picker-row" id="journal-cover-picker"></div>
+        </div>
+      </div>
+      <div class="modal-footer modal-footer-end">
+        <button class="btn-ghost-sm" id="btn-cancel-journal">Cancel</button>
+        <button class="btn-primary-sm" id="btn-save-journal">Create Journal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Event Quick Popup (click on event in calendar) -->
+  <div class="event-popup hidden" id="event-popup" role="tooltip">
+    <div class="event-popup-color" id="popup-color-bar"></div>
+    <div class="event-popup-body">
+      <h4 class="event-popup-title" id="popup-title">Event</h4>
+      <p class="event-popup-time" id="popup-time">9:00 AM – 10:00 AM</p>
+      <p class="event-popup-desc" id="popup-desc"></p>
+    </div>
+    <div class="event-popup-actions">
+      <button class="popup-btn" id="popup-edit">Edit</button>
+      <button class="popup-btn popup-btn-delete" id="popup-delete">Delete</button>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script src="js/db.js?v=9"></script>
+<script src="js/config.js?v=9"></script>
+<script src="js/supabase-client.js?v=9"></script>
+<script src="js/auth.js?v=9"></script>
+<script src="js/sync.js?v=9"></script>
+<script src="js/events.js?v=9"></script>
+<script src="js/notifications.js?v=10"></script>
+<script src="js/views/yearly.js?v=10"></script>
+<script src="js/views/monthly.js?v=10"></script>
+<script src="js/views/weekly.js?v=10"></script>
+<script src="js/views/daily.js?v=10"></script>
+<script src="js/views/agenda.js?v=10"></script>
+<script src="js/modal.js?v=10"></script>
+<script src="js/studio.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
+</body>
+</html>
